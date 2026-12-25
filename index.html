@@ -252,106 +252,189 @@
   <p>© 2026 VIRAL RANK. جميع الحقوق محفوظة.</p>
 </footer>
 
+<style>
+#viral-accounts {
+  direction: rtl;
+  padding: 35px 18px;
+  color: #fff;
+  background: #080d19;
+  font-family: Arial, sans-serif;
+}
+#viral-accounts .section-title {
+  color: #d4af37;
+  text-align: center;
+  font-size: 27px;
+  margin-bottom: 25px;
+}
+#viral-accounts .accounts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(260px,1fr));
+  gap: 20px;
+  max-width: 1100px;
+  margin: auto;
+}
+#viral-accounts .account-card {
+  background: linear-gradient(145deg,#172238,#0d1422);
+  border: 1px solid #92752b;
+  border-radius: 16px;
+  padding: 22px;
+  text-align: center;
+  box-shadow: 0 8px 25px #0006;
+}
+#viral-accounts .avatar {
+  width: 85px;
+  height: 85px;
+  margin: 0 auto 15px;
+  border-radius: 50%;
+  background: #d4af37;
+  color: #101827;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  font-weight: bold;
+}
+#viral-accounts h3 {
+  color: #f1cc65;
+  margin: 8px 0;
+}
+#viral-accounts .bio {
+  color: #c3cad6;
+  line-height: 1.7;
+  min-height: 45px;
+}
+#viral-accounts .followers {
+  font-size: 25px;
+  color: #f1cc65;
+  font-weight: bold;
+  margin: 18px 0 5px;
+}
+#viral-accounts .muted {
+  color: #aab3c2;
+  font-size: 13px;
+  line-height: 1.8;
+}
+#viral-accounts .tag {
+  display: inline-block;
+  color: #f1cc65;
+  border: 1px solid #92752b;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  margin: 8px 0;
+}
+#viral-accounts a {
+  display: inline-block;
+  margin-top: 15px;
+  padding: 10px 18px;
+  background: #d4af37;
+  color: #101827;
+  text-decoration: none;
+  border-radius: 8px;
+  font-weight: bold;
+}
+#viral-accounts .error {
+  text-align: center;
+  color: #c3cad6;
+  padding: 20px;
+}
+</style>
+
+<section id="viral-accounts">
+  <h2 class="section-title">الحسابات الأسرع نمواً</h2>
+  <div class="accounts-grid" id="viral-grid">
+    <p class="error">جارٍ تحميل الحسابات...</p>
+  </div>
+</section>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
+(async function () {
   const SUPABASE_URL = "https://djwivqvyigmzfiotashe.supabase.co";
-
   const SUPABASE_KEY = "sb_publishable_H1OeHzAObueaSkLoezjloA_XdKKoqlW";
 
-  const db = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
+  const grid = document.getElementById("viral-grid");
 
-  async function loadAccounts() {
-    const { data: accounts, error } = await db
-      .from("accounts")
-      .select("*")
-      .eq("status", "approved");
+  function safe(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function (c) {
+      return {
+        "&": "&amp;", "<": "&lt;", ">": "&gt;",
+        '"': "&quot;", "'": "&#39;"
+      }[c];
+    });
+  }
 
-    if (error) {
-      console.error("Accounts error:", error);
+  try {
+    const db = window.supabase.createClient(
+      SUPABASE_URL, SUPABASE_KEY
+    );
+
+    const [accountsResult, platformsResult, snapshotsResult] =
+      await Promise.all([
+        db.from("accounts").select("*").eq("status", "approved"),
+        db.from("platforms").select("id,name"),
+        db.from("follower_snapshots")
+          .select("account_id,follower_count,recorded_at,notes")
+          .order("recorded_at", { ascending: false })
+      ]);
+
+    if (accountsResult.error) throw accountsResult.error;
+    if (platformsResult.error) throw platformsResult.error;
+    if (snapshotsResult.error) throw snapshotsResult.error;
+
+    const accounts = accountsResult.data || [];
+    const platforms = platformsResult.data || [];
+    const snapshots = snapshotsResult.data || [];
+
+    if (!accounts.length) {
+      grid.innerHTML = '<p class="error">لا توجد حسابات معتمدة حالياً.</p>';
       return;
     }
 
-    const { data: snapshots, error: snapshotError } = await db
-      .from("follower_snapshots")
-      .select("*")
-      .order("recorded_at", { ascending: false });
+    grid.innerHTML = accounts.map(account => {
+      const platform = platforms.find(p => p.id === account.platform_id);
+      const snapshot = snapshots.find(s => s.account_id === account.id);
+      const count = snapshot
+        ? Number(snapshot.follower_count).toLocaleString("en-US")
+        : "غير متاح";
 
-    if (snapshotError) {
-      console.error("Snapshots error:", snapshotError);
-    }
+      const date = snapshot
+        ? new Date(snapshot.recorded_at).toLocaleDateString("ar-IQ")
+        : "لم يسجل بعد";
 
-    const latest = {};
+      const experimental = snapshot &&
+        String(snapshot.notes || "").includes("تجريبية");
 
-    (snapshots || []).forEach(item => {
-      if (!latest[item.account_id]) {
-        latest[item.account_id] = item.follower_count;
-      }
-    });
+      const initial = safe(
+        (account.display_name || account.handle || "?").trim().charAt(0)
+      );
 
-    const section = document.createElement("section");
-    section.id = "live-accounts";
-    section.style.cssText =
-      "padding:35px 5%;color:white;";
+      return `
+        <article class="account-card">
+          <div class="avatar">${initial}</div>
+          <h3>${safe(account.display_name || account.handle)}</h3>
+          <div class="tag">${safe(platform?.name || "منصة غير محددة")}</div>
+          <p class="bio">${safe(account.bio || "لا توجد نبذة متاحة حالياً.")}</p>
+          <div class="followers">${count}</div>
+          <div class="muted">عدد المتابعين في آخر قياس</div>
+          <div class="muted">تاريخ القياس: ${date}</div>
+          <div class="muted">النمو خلال 24 ساعة: غير متاح بعد</div>
+          <div class="muted">النمو خلال 7 أيام: غير متاح بعد</div>
+          <div class="muted">النمو خلال 30 يوماً: غير متاح بعد</div>
+          ${experimental ? '<div class="tag">بيانات تجريبية غير موثقة</div>' : ''}
+          <br>
+          <a href="${safe(account.profile_url || "#")}"
+             target="_blank" rel="noopener noreferrer">زيارة الحساب</a>
+        </article>
+      `;
+    }).join("");
 
-    const heading = document.createElement("h2");
-    heading.textContent = "الحسابات المعتمدة";
-    heading.style.color = "#d4af37";
-    section.appendChild(heading);
-
-    const list = document.createElement("div");
-    list.style.cssText =
-      "display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;";
-
-    if (!accounts || accounts.length === 0) {
-      const empty = document.createElement("p");
-      empty.textContent = "لا توجد حسابات معتمدة حالياً.";
-      list.appendChild(empty);
-    }
-
-    (accounts || []).forEach(account => {
-      const card = document.createElement("div");
-      card.style.cssText =
-        "background:#111b2e;border:1px solid #b89542;border-radius:12px;padding:18px;";
-
-      const name = document.createElement("h3");
-      name.textContent = account.display_name || account.handle;
-      name.style.color = "#d4af37";
-
-      const handle = document.createElement("p");
-      handle.textContent = "@" + (account.handle || "");
-
-      const platform = document.createElement("p");
-      platform.textContent = "رقم المنصة: " + account.platform_id;
-
-      const followers = document.createElement("p");
-      followers.textContent =
-        "المتابعون: " +
-        Number(latest[account.id] || 0).toLocaleString("en-US");
-
-      card.append(name, handle, platform, followers);
-
-      if (account.profile_url) {
-        const link = document.createElement("a");
-        link.href = account.profile_url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "زيارة الحساب";
-        link.style.color = "#d4af37";
-        card.appendChild(link);
-      }
-
-      list.appendChild(card);
-    });
-
-    section.appendChild(list);
-    document.querySelector("footer").before(section);
+  } catch (error) {
+    console.error(error);
+    grid.innerHTML =
+      '<p class="error">تعذر تحميل الحسابات. تحقق من إعدادات الاتصال.</p>';
   }
-
-  loadAccounts();
+})();
 </script>
 
 </body>

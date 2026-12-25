@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="VIRAL RANK - التصنيفات العالمية للحسابات الأسرع نمواً على منصات التواصل الاجتماعي.">
+<title>التصنيفات العالمية | VIRAL RANK</title>
+
+<style>
+:root {
+  --bg:#080d18;
+  --panel:#111b2d;
+  --panel2:#17243a;
+  --gold:#d9b451;
+  --gold2:#f2d887;
+  --text:#f5f5f5;
+  --muted:#9ba9bd;
+  --border:#293750;
+  --green:#48c99a;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,Tahoma,sans-serif;
+}
+a {color:inherit;text-decoration:none}
+header {
+  padding:18px 7%;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:15px;
+}
+.logo {
+  font-size:25px;
+  font-weight:900;
+  letter-spacing:2px;
+  color:var(--gold);
+}
+nav {display:flex;gap:20px;flex-wrap:wrap}
+nav a {color:var(--muted);font-size:14px}
+nav a:hover {color:var(--gold)}
+.hero {
+  text-align:center;
+  padding:65px 18px 35px;
+  background:radial-gradient(ellipse at top,#1d2b43,transparent 70%);
+}
+.eyebrow {
+  color:var(--gold);
+  letter-spacing:3px;
+  font-size:12px;
+  font-weight:bold;
+}
+.hero h1 {
+  font-size:clamp(30px,6vw,52px);
+  margin:18px 0 12px;
+}
+.hero h1 span {color:var(--gold)}
+.hero p {
+  max-width:650px;
+  margin:auto;
+  color:var(--muted);
+  line-height:1.9;
+}
+.container {
+  max-width:1200px;
+  margin:auto;
+  padding:25px 18px 70px;
+}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:13px;
+  margin-bottom:30px;
+}
+.stat {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:18px;
+}
+.stat strong {
+  display:block;
+  color:var(--gold);
+  font-size:27px;
+  margin-bottom:8px;
+}
+.stat span {color:var(--muted);font-size:13px}
+.section-title {
+  color:var(--gold2);
+  font-size:23px;
+  margin:35px 0 17px;
+}
+.tabs {
+  display:flex;
+  gap:9px;
+  flex-wrap:wrap;
+  margin-bottom:18px;
+}
+.tab {
+  background:var(--panel);
+  color:var(--muted);
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:12px 17px;
+  cursor:pointer;
+  font-size:14px;
+}
+.tab.active {
+  background:var(--gold);
+  color:#101827;
+  border-color:var(--gold);
+  font-weight:bold;
+}
+.filters {
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:18px;
+}
+.filters input,.filters select {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:9px;
+  color:white;
+  padding:13px;
+  min-width:180px;
+  flex:1;
+  outline:none;
+}
+.filters input:focus,.filters select:focus {
+  border-color:var(--gold);
+}
+.notice {
+  background:#182337;
+  border-right:3px solid var(--gold);
+  color:#c5cfdd;
+  padding:14px;
+  border-radius:8px;
+  font-size:13px;
+  line-height:1.8;
+  margin-bottom:20px;
+}
+.account-list {
+  display:grid;
+  gap:13px;
+}
+.account {
+  display:grid;
+  grid-template-columns:65px 1fr auto;
+  align-items:center;
+  gap:17px;
+  background:linear-gradient(120deg,var(--panel2),var(--panel));
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:19px;
+  transition:.2s;
+}
+.account:hover {
+  border-color:var(--gold);
+  transform:translateY(-2px);
+}
+.rank {
+  color:var(--gold);
+  font-size:27px;
+  font-weight:900;
+  text-align:center;
+}
+.avatar {
+  width:58px;
+  height:58px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#e9c86b,#8f6a22);
+  color:#111827;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font-size:23px;
+  font-weight:bold;
+  margin-left:12px;
+  vertical-align:middle;
+}
+.account-info {min-width:0}
+.account-name {
+  font-size:17px;
+  font-weight:bold;
+  margin-bottom:7px;
+}
+.account-meta {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.8;
+}
+.account-bio {
+  color:#c5cfdd;
+  font-size:13px;
+  margin-top:8px;
+  line-height:1.7;
+}
+.account-number {
+  text-align:left;
+  min-width:115px;
+}
+.account-number strong {
+  display:block;
+  color:var(--gold2);
+  font-size:20px;
+  direction:ltr;
+}
+.account-number small {
+  color:var(--muted);
+  font-size:11px;
+}
+.growth-positive {color:var(--green)!important}
+.empty {
+  background:var(--panel);
+  border:1px dashed #53627a;
+  border-radius:14px;
+  padding:40px 20px;
+  text-align:center;
+  color:var(--muted);
+  line-height:2;
+}
+.empty strong {
+  display:block;
+  color:var(--gold);
+  font-size:18px;
+  margin-bottom:8px;
+}
+.loading {text-align:center;padding:35px;color:var(--gold)}
+footer {
+  border-top:1px solid var(--border);
+  text-align:center;
+  padding:28px 15px;
+  color:var(--muted);
+  font-size:13px;
+  line-height:2;
+}
+@media(max-width:600px) {
+  header {padding:17px}
+  .account {
+    grid-template-columns:42px 1fr;
+    gap:10px;
+    padding:14px;
+  }
+  .rank {font-size:21px}
+  .account-number {
+    grid-column:2;
+    text-align:right;
+    display:flex;
+    align-items:center;
+    gap:9px;
+  }
+  .avatar {width:45px;height:45px;font-size:18px}
+  .account-number strong {font-size:17px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a class="logo" href="index.html">VIRAL RANK</a>
+  <nav>
+    <a href="index.html">الرئيسية</a>
+    <a href="rankings.html">التصنيفات</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">GLOBAL RANKINGS</div>
+  <h1>التصنيفات <span>العالمية</span></h1>
+  <p>
+    اكتشف الحسابات الأكثر نمواً وتأثيراً على منصات التواصل الاجتماعي.
+    ترتيب يعتمد على القياسات المسجلة والبيانات القابلة للتحقق.
+  </p>
+</section>
+
+<main class="container">
+
+  <div class="stats">
+    <div class="stat">
+      <strong id="account-total">—</strong>
+      <span>الحسابات المعتمدة</span>
+    </div>
+    <div class="stat">
+      <strong id="platform-total">—</strong>
+      <span>المنصات</span>
+    </div>
+    <div class="stat">
+      <strong id="measurement-total">—</strong>
+      <span>القياسات المسجلة</span>
+    </div>
+  </div>
+
+  <h2 class="section-title">استكشف التصنيفات</h2>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-period="24h">آخر 24 ساعة</button>
+    <button class="tab" data-period="7d">آخر 7 أيام</button>
+    <button class="tab" data-period="30d">آخر 30 يوماً</button>
+    <button class="tab" data-period="total">إجمالي المتابعين</button>
+    <button class="tab" data-period="million">الوصول إلى مليون</button>
+    <button class="tab" data-period="tenmillion">الوصول إلى 10 ملايين</button>
+    <button class="tab" data-period="hundredmillion">الوصول إلى 100 مليون</button>
+  </div>
+
+  <div class="filters">
+    <input id="search" type="search" placeholder="ابحث عن اسم الحساب...">
+    <select id="platform-filter">
+      <option value="all">جميع المنصات</option>
+    </select>
+  </div>
+
+  <div class="notice" id="period-note">
+    يجري عرض الحسابات التي تتوفر لها قياسات كافية لحساب النمو خلال آخر 24 ساعة.
+    البيانات التجريبية لا تدخل في التصنيف.
+  </div>
+
+  <div id="ranking-list" class="loading">
+    جارٍ تحميل بيانات التصنيف...
+  </div>
+
+</main>
+
+<footer>
+  <div class="logo">VIRAL RANK</div>
+  منصة عالمية لرصد نمو الحسابات على وسائل التواصل الاجتماعي.
+  <br>
+  جميع التصنيفات تعتمد على البيانات المسجلة ومصادرها.
+  <br>
+  © 2026 VIRAL RANK
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+(async function() {
+
+  const SUPABASE_URL =
+    "https://djwivqvyigmzfiotashe.supabase.co";
+
+  const SUPABASE_KEY =
+    "sb_publishable_H1OeHzAObueaSkLoezjloA_XdKKoqlW";
+
+  const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  const list = document.getElementById("ranking-list");
+  const search = document.getElementById("search");
+  const platformFilter = document.getElementById("platform-filter");
+  const note = document.getElementById("period-note");
+
+  let accounts = [];
+  let platforms = [];
+  let snapshots = [];
+  let period = "24h";
+
+  const periods = {
+    "24h": {
+      duration: 24 * 60 * 60 * 1000,
+      tolerance: 2 * 60 * 60 * 1000,
+      label: "آخر 24 ساعة"
+    },
+    "7d": {
+      duration: 7 * 24 * 60 * 60 * 1000,
+      tolerance: 12 * 60 * 60 * 1000,
+      label: "آخر 7 أيام"
+    },
+    "30d": {
+      duration: 30 * 24 * 60 * 60 * 1000,
+      tolerance: 24 * 60 * 60 * 1000,
+      label: "آخر 30 يوماً"
+    }
+  };
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    }[c]));
+  }
+
+  function formatNumber(value) {
+    return Number(value).toLocaleString("en-US");
+  }
+
+  function getLatestSnapshot(accountId) {
+    return snapshots
+      .filter(s => s.account_id === accountId)
+      .sort((a,b) =>
+        new Date(b.recorded_at) - new Date(a.recorded_at)
+      )[0] || null;
+  }
+
+  function getGrowth(accountId, config) {
+    const history = snapshots
+      .filter(s => s.account_id === accountId)
+      .sort((a,b) =>
+        new Date(a.recorded_at) - new Date(b.recorded_at)
+      );
+
+    const now = Date.now();
+    const start = now - config.duration;
+
+    const baseline = history
+      .filter(s => new Date(s.recorded_at).getTime() <= start)
+      .pop();
+
+    const latest = history
+      .filter(s => new Date(s.recorded_at).getTime() <= now)
+      .pop();
+
+    if (!baseline || !latest || baseline.id === latest.id) {
+      return null;
+    }
+
+    const baselineTime = new Date(baseline.recorded_at).getTime();
+    const latestTime = new Date(latest.recorded_at).getTime();
+
+    if (Math.abs(baselineTime - start) > config.tolerance) {
+      return null;
+    }
+
+    if (Math.abs(latestTime - now) > config.tolerance) {
+      return null;
+    }
+
+    const difference =
+      Number(latest.follower_count) -
+      Number(baseline.follower_count);
+
+    return {
+      difference,
+      latest: Number(latest.follower_count),
+      baseline: Number(baseline.follower_count)
+    };
+  }
+
+  function isExperimental(snapshot) {
+    return snapshot &&
+      String(snapshot.notes || "").includes("تجريبية");
+  }
+
+  function getRows() {
+    return accounts.map(account => {
+      const snapshot = getLatestSnapshot(account.id);
+      const platform = platforms.find(
+        p => p.id === account.platform_id
+      );
+
+      return {
+        account,
+        snapshot,
+        platform,
+        growth: periods[period]
+          ? getGrowth(account.id, periods[period])
+          : null
+      };
+    }).filter(row =>
+      !isExperimental(row.snapshot)
+    );
+  }
+
+  function render() {
+    const query = search.value.trim().toLowerCase();
+    const selectedPlatform = platformFilter.value;
+
+    let rows = getRows().filter(row => {
+      const name = String(
+        row.account.display_name || row.account.handle || ""
+      ).toLowerCase();
+
+      const matchesSearch = name.includes(query);
+      const matchesPlatform =
+        selectedPlatform === "all" ||
+        row.account.platform_id === selectedPlatform;
+
+      return matchesSearch && matchesPlatform;
+    });
+
+    if (period === "total") {
+      rows.sort((a,b) =>
+        Number(b.snapshot?.follower_count || 0) -
+        Number(a.snapshot?.follower_count || 0)
+      );
+
+      rows = rows.filter(row => row.snapshot);
+    } else if (periods[period]) {
+      rows = rows.filter(row =>
+        row.growth && row.growth.difference > 0
+      );
+
+      rows.sort((a,b) =>
+        b.growth.difference - a.growth.difference
+      );
+    } else {
+      rows = [];
+    }
+
+    if (!rows.length) {
+      const message = period === "million" ||
+        period === "tenmillion" ||
+        period === "hundredmillion"
+        ? "هذا التصنيف يحتاج إلى سجل موثق لتاريخ بلوغ العتبة. لم تُنشر نتائج بعد."
+        : "لا توجد قياسات موثقة وكافية لهذا التصنيف حالياً.";
+
+      list.innerHTML = `
+        <div class="empty">
+          <strong>لا توجد نتائج منشورة حالياً</strong>
+          ${escapeHTML(message)}
+          <br>
+          لن نعرض أرقاماً أو مراكز غير مثبتة.
+        </div>`;
+      return;
+    }
+
+    const isTotal = period === "total";
+
+    list.innerHTML = rows.map((row,index) => {
+      const account = row.account;
+      const snapshot = row.snapshot;
+      const name = account.display_name || account.handle;
+      const count = snapshot
+        ? formatNumber(snapshot.follower_count)
+        : "غير متاح";
+
+      const amount = isTotal
+        ? count
+        : "+" + formatNumber(row.growth.difference);
+
+      const label = isTotal
+        ? "إجمالي المتابعين"
+        : "متابع جديد";
+
+      const date = snapshot
+        ? new Date(snapshot.recorded_at).toLocaleDateString("ar-IQ")
+        : "غير مسجل";
+
+      return `
+        <article class="account">
+          <div class="rank">#${index + 1}</div>
+          <div class="account-info">
+            <div class="account-name">
+              <span class="avatar">
+                ${escapeHTML(String(name).charAt(0))}
+              </span>
+              ${escapeHTML(name)}
+            </div>
+            <div class="account-meta">
+              ${escapeHTML(row.platform?.name || "منصة غير محددة")}
+              · @${escapeHTML(account.handle || "")}
+              <br>
+              آخر قياس: ${date}
+            </div>
+            <div class="account-bio">
+              ${escapeHTML(account.bio || "لا توجد نبذة متاحة.")}
+            </div>
+          </div>
+          <div class="account-number">
+            <strong class="${isTotal ? "" : "growth-positive"}">
+              ${amount}
+            </strong>
+            <small>${label}</small>
+            <br>
+            <a href="${escapeHTML(account.profile_url || "#")}"
+               target="_blank" rel="noopener noreferrer"
+               style="color:var(--gold);font-size:12px">
+               زيارة الحساب ↗
+            </a>
+          </div>
+        </article>`;
+    }).join("");
+  }
+
+  function changePeriod(nextPeriod) {
+    period = nextPeriod;
+
+    document.querySelectorAll(".tab").forEach(button => {
+      button.classList.toggle(
+        "active",
+        button.dataset.period === period
+      );
+    });
+
+    const label = periods[period]?.label ||
+      (period === "total"
+        ? "إجمالي المتابعين"
+        : "تاريخ الوصول إلى عتبات المتابعين");
+
+    note.textContent =
+      "التصنيف الحالي: " + label +
+      ". لا تُعرض الحسابات التجريبية، ولا يُعلن ترتيب دون قياسات موثوقة.";
+
+    render();
+  }
+
+  document.getElementById("tabs").addEventListener(
+    "click", event => {
+      const button = event.target.closest(".tab");
+      if (button) changePeriod(button.dataset.period);
+    }
+  );
+
+  search.addEventListener("input", render);
+  platformFilter.addEventListener("change", render);
+
+  try {
+    const [accountsResult, platformsResult, snapshotsResult] =
+      await Promise.all([
+        db.from("accounts")
+          .select("*")
+          .eq("status","approved"),
+
+        db.from("platforms")
+          .select("id,name"),
+
+        db.from("follower_snapshots")
+          .select("*")
+          .order("recorded_at",{ascending:true})
+      ]);
+
+    if (accountsResult.error) throw accountsResult.error;
+    if (platformsResult.error) throw platformsResult.error;
+    if (snapshotsResult.error) throw snapshotsResult.error;
+
+    accounts = accountsResult.data || [];
+    platforms = platformsResult.data || [];
+    snapshots = snapshotsResult.data || [];
+
+    document.getElementById("account-total").textContent =
+      accounts.length;
+
+    document.getElementById("platform-total").textContent =
+      platforms.length;
+
+    document.getElementById("measurement-total").textContent =
+      snapshots.length;
+
+    platforms.forEach(platform => {
+      const option = document.createElement("option");
+      option.value = platform.id;
+      option.textContent = platform.name;
+      platformFilter.appendChild(option);
+    });
+
+    changePeriod("24h");
+
+  } catch(error) {
+    console.error("VIRAL RANK:",error);
+    list.innerHTML = `
+      <div class="empty">
+        <strong>تعذر تحميل البيانات</strong>
+        تحقق من اتصال قاعدة البيانات وصلاحيات القراءة.
+      </div>`;
+  }
+
+})();
+</script>
+
+</body>
+</html>

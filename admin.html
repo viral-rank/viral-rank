@@ -1,0 +1,249 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة الإدارة | VIRAL RANK</title>
+
+<style>
+* {box-sizing:border-box}
+body {
+  margin:0;
+  min-height:100vh;
+  background:#080d18;
+  color:#f5f5f5;
+  font-family:Arial,Tahoma,sans-serif;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.panel {
+  width:100%;
+  max-width:430px;
+  background:#111b2d;
+  border:1px solid #66552e;
+  border-radius:18px;
+  padding:32px 25px;
+  box-shadow:0 15px 50px #0008;
+}
+.logo {
+  text-align:center;
+  color:#d9b451;
+  font-size:29px;
+  font-weight:900;
+  letter-spacing:2px;
+}
+.subtitle {
+  text-align:center;
+  color:#9ba9bd;
+  margin:12px 0 30px;
+  font-size:14px;
+}
+label {
+  display:block;
+  margin:17px 0 8px;
+  color:#e8cc7e;
+  font-size:14px;
+}
+input {
+  width:100%;
+  padding:14px;
+  border-radius:9px;
+  border:1px solid #293750;
+  background:#080d18;
+  color:white;
+  outline:none;
+  font-size:15px;
+}
+input:focus {border-color:#d9b451}
+button {
+  width:100%;
+  padding:14px;
+  margin-top:22px;
+  border:0;
+  border-radius:9px;
+  background:#d9b451;
+  color:#101827;
+  font-weight:bold;
+  font-size:16px;
+  cursor:pointer;
+}
+button:disabled {opacity:.6;cursor:wait}
+.message {
+  margin-top:17px;
+  text-align:center;
+  font-size:13px;
+  line-height:1.8;
+  color:#f0c66b;
+}
+.dashboard {
+  display:none;
+  width:100%;
+  max-width:750px;
+  background:#111b2d;
+  border:1px solid #66552e;
+  border-radius:18px;
+  padding:30px;
+}
+.dashboard h1 {color:#d9b451}
+.dashboard p {color:#b9c4d3;line-height:1.8}
+.logout {
+  max-width:180px;
+  background:#293750;
+  color:white;
+}
+.back {
+  display:block;
+  text-align:center;
+  margin-top:20px;
+  color:#9ba9bd;
+  font-size:13px;
+}
+</style>
+</head>
+
+<body>
+
+<section class="panel" id="login-panel">
+  <div class="logo">VIRAL RANK</div>
+  <div class="subtitle">لوحة الإدارة المركزية</div>
+
+  <form id="login-form">
+    <label for="email">البريد الإلكتروني للمدير</label>
+    <input id="email" type="email"
+      autocomplete="username" required>
+
+    <label for="password">كلمة المرور</label>
+    <input id="password" type="password"
+      autocomplete="current-password" required>
+
+    <button id="login-button" type="submit">
+      تسجيل الدخول
+    </button>
+  </form>
+
+  <div class="message" id="login-message"></div>
+  <a class="back" href="index.html">العودة إلى الموقع الرئيسي</a>
+</section>
+
+<section class="dashboard" id="dashboard">
+  <div class="logo">VIRAL RANK</div>
+  <h1>مرحباً بك في لوحة الإدارة</h1>
+  <p>
+    تم التحقق من حسابك وصلاحيات الإدارة.
+    سنضيف هنا أدوات إدارة الحسابات والإحصائيات
+    والاقتراحات.
+  </p>
+  <button class="logout" id="logout-button">
+    تسجيل الخروج
+  </button>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL =
+  "https://djwivqvyigmzfiotashe.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_H1OeHzAObueaSkLoezjloA_XdKKoqlW";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const loginPanel = document.getElementById("login-panel");
+const dashboard = document.getElementById("dashboard");
+const message = document.getElementById("login-message");
+const loginButton = document.getElementById("login-button");
+
+function showDashboard() {
+  loginPanel.style.display = "none";
+  dashboard.style.display = "block";
+}
+
+function showLogin() {
+  dashboard.style.display = "none";
+  loginPanel.style.display = "block";
+}
+
+async function verifyAdmin() {
+  const { data: { session }, error } =
+    await db.auth.getSession();
+
+  if (error || !session) {
+    showLogin();
+    return;
+  }
+
+  const { data, error: adminError } =
+    await db.rpc("is_admin");
+
+  if (adminError || data !== true) {
+    await db.auth.signOut();
+    showLogin();
+    message.textContent =
+      "هذا الحساب لا يملك صلاحيات المدير.";
+    return;
+  }
+
+  showDashboard();
+}
+
+document.getElementById("login-form")
+.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  loginButton.disabled = true;
+  loginButton.textContent = "جارٍ التحقق...";
+  message.textContent = "";
+
+  const email =
+    document.getElementById("email").value.trim();
+
+  const password =
+    document.getElementById("password").value;
+
+  try {
+    const { error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    const { data, error: adminError } =
+      await db.rpc("is_admin");
+
+    if (adminError || data !== true) {
+      await db.auth.signOut();
+      throw new Error("الحساب لا يملك صلاحيات الإدارة.");
+    }
+
+    showDashboard();
+
+  } catch(error) {
+    message.textContent =
+      error.message || "تعذر تسجيل الدخول.";
+  } finally {
+    loginButton.disabled = false;
+    loginButton.textContent = "تسجيل الدخول";
+  }
+});
+
+document.getElementById("logout-button")
+.addEventListener("click", async function() {
+  await db.auth.signOut();
+  showLogin();
+  message.textContent = "تم تسجيل الخروج.";
+});
+
+verifyAdmin();
+</script>
+
+</body>
+</html>

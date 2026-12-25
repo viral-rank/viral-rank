@@ -129,8 +129,6 @@ button:disabled {opacity:.6;cursor:wait}
     </button>
   </form>
 
-</form>
-
 <button
   type="button"
   id="forgot-password"
@@ -141,10 +139,6 @@ button:disabled {opacity:.6;cursor:wait}
 
 <div class="message" id="login-message"></div>
 <a class="back" href="index.html">العودة إلى الموقع الرئيسي</a>
-</section>
-
-  <div class="message" id="login-message"></div>
-  <a class="back" href="index.html">العودة إلى الموقع الرئيسي</a>
 </section>
 
 <section class="dashboard" id="dashboard">
@@ -258,6 +252,39 @@ document.getElementById("logout-button")
   await db.auth.signOut();
   showLogin();
   message.textContent = "تم تسجيل الخروج.";
+});
+
+document.getElementById("forgot-password")
+.addEventListener("click", async function() {
+
+  const email = document.getElementById("email").value.trim();
+
+  if (!email) {
+    message.textContent =
+      "اكتب بريد المدير أولاً ثم اضغط نسيت كلمة المرور.";
+    return;
+  }
+
+  message.textContent = "جارٍ إرسال رابط الاستعادة...";
+
+  try {
+    const { error } = await db.auth.resetPasswordForEmail(
+      email,
+      {
+        redirectTo:
+          "https://viral-rank.pages.dev/reset-password.html"
+      }
+    );
+
+    if (error) throw error;
+
+    message.textContent =
+      "تم إرسال رابط الاستعادة إلى بريدك الإلكتروني. افحص صندوق الوارد والرسائل غير المرغوب فيها.";
+
+  } catch (error) {
+    message.textContent =
+      error.message || "تعذر إرسال رابط الاستعادة.";
+  }
 });
 
 verifyAdmin();

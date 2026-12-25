@@ -117,9 +117,13 @@ button:disabled {opacity:.6;cursor:wait}
       autocomplete="username" required>
 
     <label for="password">كلمة المرور</label>
-    <input id="password" type="password"
-      autocomplete="current-password" required>
-
+<input id="password" type="password"
+  inputmode="text"
+  autocomplete="current-password"
+  autocapitalize="off"
+  spellcheck="false"
+  required>
+    
     <button id="login-button" type="submit">
       تسجيل الدخول
     </button>

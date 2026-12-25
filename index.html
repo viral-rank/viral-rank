@@ -155,10 +155,9 @@
   <div class="hero">
     <span class="tag">منصة عالمية مستقلة</span>
     <h1>اكتشف <span>الأسرع نمواً</span><br>في عالم التواصل الاجتماعي</h1>
-    <p>
-      نتابع نمو الحسابات حول العالم، ونرصد الأرقام
+نتابع نمو الحسابات حول العالم، ونرصد الأرقام
       والتغيرات لنكشف الحسابات الأكثر انتشاراً وتأثيراً.
-    </p>
+    <p>
     <a class="button" href="#ranking">استكشف التصنيفات</a>
   </div>
 
@@ -341,98 +340,275 @@
 </style>
 
 <section id="viral-accounts">
-  <h2 class="section-title">الحسابات الأسرع نمواً</h2>
+  <h2 class="section-title">موسوعة الشخصيات</h2>
+  <p class="section-description">
+    ملفات الشخصيات العامة وحساباتهم الرسمية عبر المنصات.
+  </p>
+
   <div class="accounts-grid" id="viral-grid">
-    <p class="error">جارٍ تحميل الحسابات...</p>
+    <p class="error">جارٍ تحميل الشخصيات...</p>
   </div>
 </section>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 (async function () {
-  const SUPABASE_URL = "https://djwivqvyigmzfiotashe.supabase.co";
+  const SUPABASE_URL =
+    "https://djwivqvyigmzfiotashe.supabase.co";
+
+  // ضع هنا مفتاح Supabase العام نفسه الذي كان في كودك السابق
   const SUPABASE_KEY = "sb_publishable_H1OeHzAObueaSkLoezjloA_XdKKoqlW";
 
   const grid = document.getElementById("viral-grid");
 
+  const style = document.createElement("style");
+  style.textContent = `
+    #viral-accounts {
+      padding: 55px 18px;
+    }
+
+    #viral-accounts .section-description {
+      color: #aab3c2;
+      text-align: center;
+      margin: 12px auto 30px;
+      line-height: 1.9;
+    }
+
+    .creators-grid {
+      display: grid;
+      grid-template-columns: repeat(
+        auto-fit, minmax(min(100%, 290px), 1fr)
+      );
+      gap: 22px;
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    .creator-card {
+      background: linear-gradient(145deg,#17243a,#0b1220);
+      border: 1px solid rgba(212,175,55,.25);
+      border-radius: 20px;
+      padding: 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: .3s ease;
+      box-shadow: 0 12px 35px rgba(0,0,0,.22);
+    }
+
+    .creator-card:hover {
+      transform: translateY(-6px);
+      border-color: #d4af37;
+      box-shadow: 0 18px 40px rgba(212,175,55,.12);
+    }
+
+    .creator-photo {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #d4af37;
+      margin: 0 auto 16px;
+      display: block;
+      background: #202c40;
+    }
+
+    .creator-card h3 {
+      color: #f5d779;
+      font-size: 21px;
+      margin: 8px 0;
+    }
+
+    .creator-bio {
+      color: #c1cad7;
+      font-size: 14px;
+      line-height: 1.9;
+      min-height: 54px;
+      margin: 12px 0;
+    }
+
+    .verification-label {
+      display: inline-block;
+      color: #f2cc63;
+      background: rgba(212,175,55,.12);
+      border: 1px solid rgba(212,175,55,.35);
+      border-radius: 30px;
+      padding: 6px 13px;
+      font-size: 12px;
+      margin: 8px 0 15px;
+    }
+
+    .creator-accounts {
+      border-top: 1px solid rgba(255,255,255,.1);
+      margin-top: 15px;
+      padding-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+    }
+
+    .creator-account-link {
+      color: #f4d16e;
+      border: 1px solid rgba(212,175,55,.4);
+      border-radius: 9px;
+      padding: 9px 13px;
+      text-decoration: none;
+      font-size: 13px;
+      transition: .2s;
+    }
+
+    .creator-account-link:hover {
+      background: #d4af37;
+      color: #101827;
+    }
+
+    .creator-empty {
+      color: #aab3c2;
+      text-align: center;
+      padding: 25px;
+      grid-column: 1 / -1;
+    }
+
+    @media(max-width:480px) {
+      .creator-card { padding: 19px; }
+      .creator-photo { width: 96px; height: 96px; }
+    }
+  `;
+  document.head.appendChild(style);
+
   function safe(value) {
-    return String(value ?? "").replace(/[&<>"']/g, function (c) {
-      return {
-        "&": "&amp;", "<": "&lt;", ">": "&gt;",
-        '"': "&quot;", "'": "&#39;"
-      }[c];
-    });
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[c]);
+  }
+
+  function validImage(url) {
+    try {
+      const parsed = new URL(url);
+      return ["https:", "http:"].includes(parsed.protocol)
+        ? parsed.href : "";
+    } catch {
+      return "";
+    }
+  }
+
+  function validLink(url) {
+    try {
+      const parsed = new URL(url);
+      return ["https:", "http:"].includes(parsed.protocol)
+        ? parsed.href : "";
+    } catch {
+      return "#";
+    }
   }
 
   try {
     const db = window.supabase.createClient(
-      SUPABASE_URL, SUPABASE_KEY
+      SUPABASE_URL,
+      SUPABASE_KEY
     );
 
-    const [accountsResult, platformsResult, snapshotsResult] =
+    const [creatorsResult, accountsResult, platformsResult] =
       await Promise.all([
-        db.from("accounts").select("*").eq("status", "approved"),
-        db.from("platforms").select("id,name"),
-        db.from("follower_snapshots")
-          .select("account_id,follower_count,recorded_at,notes")
-          .order("recorded_at", { ascending: false })
+        db.from("creators")
+          .select("id,display_name,bio,image_url,country_code,status")
+          .in("status", ["approved", "pending"])
+          .order("display_name"),
+
+        db.from("accounts")
+          .select("id,creator_id,platform_id,handle,display_name,profile_url,status")
+          .in("status", ["approved", "pending"]),
+
+        db.from("platforms")
+          .select("id,name")
       ]);
 
+    if (creatorsResult.error) throw creatorsResult.error;
     if (accountsResult.error) throw accountsResult.error;
     if (platformsResult.error) throw platformsResult.error;
-    if (snapshotsResult.error) throw snapshotsResult.error;
 
+    const creators = creatorsResult.data || [];
     const accounts = accountsResult.data || [];
     const platforms = platformsResult.data || [];
-    const snapshots = snapshotsResult.data || [];
 
-    if (!accounts.length) {
-      grid.innerHTML = '<p class="error">لا توجد حسابات معتمدة حالياً.</p>';
+    if (!creators.length) {
+      grid.innerHTML =
+        '<p class="creator-empty">لا توجد شخصيات منشورة حالياً.</p>';
       return;
     }
 
-    grid.innerHTML = accounts.map(account => {
-      const platform = platforms.find(p => p.id === account.platform_id);
-      const snapshot = snapshots.find(s => s.account_id === account.id);
-      const count = snapshot
-        ? Number(snapshot.follower_count).toLocaleString("en-US")
-        : "غير متاح";
+    grid.classList.add("creators-grid");
 
-      const date = snapshot
-        ? new Date(snapshot.recorded_at).toLocaleDateString("ar-IQ")
-        : "لم يسجل بعد";
-
-      const experimental = snapshot &&
-        String(snapshot.notes || "").includes("تجريبية");
-
-      const initial = safe(
-        (account.display_name || account.handle || "?").trim().charAt(0)
+    grid.innerHTML = creators.map(creator => {
+      const creatorAccounts = accounts.filter(account =>
+        account.creator_id === creator.id
       );
 
+      const photo = validImage(creator.image_url);
+      const name = safe(creator.display_name);
+
+      const image = photo
+        ? `<img class="creator-photo"
+             src="${safe(photo)}"
+             alt="${name}"
+             loading="lazy"
+             referrerpolicy="no-referrer">`
+        : `<div class="creator-photo"
+             style="display:grid;place-items:center;
+             font-size:38px;color:#d4af37;">
+             ${safe((creator.display_name || "?").charAt(0))}
+           </div>`;
+
+      const links = creatorAccounts.map(account => {
+        const platform = platforms.find(p =>
+          p.id === account.platform_id
+        );
+
+        const platformName = platform?.name || "منصة";
+        const accountName = account.handle
+          ? "@" + account.handle.replace(/^@/, "")
+          : account.display_name || platformName;
+
+        return `
+          <a class="creator-account-link"
+             href="${safe(validLink(account.profile_url))}"
+             target="_blank"
+             rel="noopener noreferrer">
+            ${safe(platformName)} · ${safe(accountName)}
+          </a>
+        `;
+      }).join("");
+
+      const statusLabel = creator.status === "approved"
+        ? "شخصية معتمدة"
+        : "قيد التحقق";
+
       return `
-        <article class="account-card">
-          <div class="avatar">${initial}</div>
-          <h3>${safe(account.display_name || account.handle)}</h3>
-          <div class="tag">${safe(platform?.name || "منصة غير محددة")}</div>
-          <p class="bio">${safe(account.bio || "لا توجد نبذة متاحة حالياً.")}</p>
-          <div class="followers">${count}</div>
-          <div class="muted">عدد المتابعين في آخر قياس</div>
-          <div class="muted">تاريخ القياس: ${date}</div>
-          <div class="muted">النمو خلال 24 ساعة: غير متاح بعد</div>
-          <div class="muted">النمو خلال 7 أيام: غير متاح بعد</div>
-          <div class="muted">النمو خلال 30 يوماً: غير متاح بعد</div>
-          ${experimental ? '<div class="tag">بيانات تجريبية غير موثقة</div>' : ''}
-          <br>
-          <a href="${safe(account.profile_url || "#")}"
-             target="_blank" rel="noopener noreferrer">زيارة الحساب</a>
+        <article class="creator-card">
+          ${image}
+          <h3>${name}</h3>
+          <div class="verification-label">
+            ${statusLabel}
+          </div>
+          <p class="creator-bio">
+            ${safe(creator.bio || "لا توجد نبذة متاحة حالياً.")}
+          </p>
+          <div class="creator-accounts">
+            ${links || '<span class="creator-empty">لا توجد حسابات مرتبطة حالياً.</span>'}
+          </div>
         </article>
       `;
     }).join("");
 
   } catch (error) {
-    console.error(error);
+    console.error("VIRAL RANK:", error);
     grid.innerHTML =
-      '<p class="error">تعذر تحميل الحسابات. تحقق من إعدادات الاتصال.</p>';
+      '<p class="creator-empty">تعذر تحميل الشخصيات. تحقق من الاتصال والصلاحيات.</p>';
   }
 })();
 </script>

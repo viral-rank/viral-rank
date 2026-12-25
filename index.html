@@ -257,34 +257,101 @@
 <script>
   const SUPABASE_URL = "https://djwivqvyigmzfiotashe.supabase.co";
 
-  const SUPABASE_KEY = "ضع_هنا_المفتاح_القابل_للنشر";
+  const SUPABASE_KEY = "sb_publishable_H1OeHzAObueaSkLoezjloA_XdKKoqlW";
 
-  const supabase = window.supabase.createClient(
+  const db = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
   );
 
-  async function testConnection() {
-    const { data, error } = await supabase
-      .from("platforms")
+  async function loadAccounts() {
+    const { data: accounts, error } = await db
+      .from("accounts")
       .select("*")
-      .limit(1);
+      .eq("status", "approved");
 
-    const status = document.createElement("div");
+    if (error) {
+      console.error("Accounts error:", error);
+      return;
+    }
 
-    status.style.cssText =
-      "position:fixed;bottom:10px;right:10px;padding:10px;background:#111;color:#d4af37;z-index:9999;border:1px solid #d4af37;border-radius:8px;";
+    const { data: snapshots, error: snapshotError } = await db
+      .from("follower_snapshots")
+      .select("*")
+      .order("recorded_at", { ascending: false });
 
-    status.textContent = error
-      ? "تعذر الاتصال بقاعدة البيانات"
-      : "تم الاتصال بقاعدة البيانات بنجاح";
+    if (snapshotError) {
+      console.error("Snapshots error:", snapshotError);
+    }
 
-    document.body.appendChild(status);
+    const latest = {};
 
-    console.log("Supabase:", data, error);
+    (snapshots || []).forEach(item => {
+      if (!latest[item.account_id]) {
+        latest[item.account_id] = item.follower_count;
+      }
+    });
+
+    const section = document.createElement("section");
+    section.id = "live-accounts";
+    section.style.cssText =
+      "padding:35px 5%;color:white;";
+
+    const heading = document.createElement("h2");
+    heading.textContent = "الحسابات المعتمدة";
+    heading.style.color = "#d4af37";
+    section.appendChild(heading);
+
+    const list = document.createElement("div");
+    list.style.cssText =
+      "display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;";
+
+    if (!accounts || accounts.length === 0) {
+      const empty = document.createElement("p");
+      empty.textContent = "لا توجد حسابات معتمدة حالياً.";
+      list.appendChild(empty);
+    }
+
+    (accounts || []).forEach(account => {
+      const card = document.createElement("div");
+      card.style.cssText =
+        "background:#111b2e;border:1px solid #b89542;border-radius:12px;padding:18px;";
+
+      const name = document.createElement("h3");
+      name.textContent = account.display_name || account.handle;
+      name.style.color = "#d4af37";
+
+      const handle = document.createElement("p");
+      handle.textContent = "@" + (account.handle || "");
+
+      const platform = document.createElement("p");
+      platform.textContent = "رقم المنصة: " + account.platform_id;
+
+      const followers = document.createElement("p");
+      followers.textContent =
+        "المتابعون: " +
+        Number(latest[account.id] || 0).toLocaleString("en-US");
+
+      card.append(name, handle, platform, followers);
+
+      if (account.profile_url) {
+        const link = document.createElement("a");
+        link.href = account.profile_url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "زيارة الحساب";
+        link.style.color = "#d4af37";
+        card.appendChild(link);
+      }
+
+      list.appendChild(card);
+    });
+
+    section.appendChild(list);
+    document.querySelector("footer").before(section);
   }
 
-  testConnection();
+  loadAccounts();
 </script>
 
 </body>

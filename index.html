@@ -252,5 +252,40 @@
   <p>© 2026 VIRAL RANK. جميع الحقوق محفوظة.</p>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+  const SUPABASE_URL = "https://djwivqvyigmzfiotashe.supabase.co";
+
+  const SUPABASE_KEY = "ضع_هنا_المفتاح_القابل_للنشر";
+
+  const supabase = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  async function testConnection() {
+    const { data, error } = await supabase
+      .from("platforms")
+      .select("*")
+      .limit(1);
+
+    const status = document.createElement("div");
+
+    status.style.cssText =
+      "position:fixed;bottom:10px;right:10px;padding:10px;background:#111;color:#d4af37;z-index:9999;border:1px solid #d4af37;border-radius:8px;";
+
+    status.textContent = error
+      ? "تعذر الاتصال بقاعدة البيانات"
+      : "تم الاتصال بقاعدة البيانات بنجاح";
+
+    document.body.appendChild(status);
+
+    console.log("Supabase:", data, error);
+  }
+
+  testConnection();
+</script>
+
 </body>
 </html>

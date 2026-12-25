@@ -157,7 +157,7 @@
     <h1>اكتشف <span>الأسرع نمواً</span><br>في عالم التواصل الاجتماعي</h1>
 نتابع نمو الحسابات حول العالم، ونرصد الأرقام
       والتغيرات لنكشف الحسابات الأكثر انتشاراً وتأثيراً.
-    <p>
+    </p>
     <a class="button" href="#ranking">استكشف التصنيفات</a>
   </div>
 
@@ -512,29 +512,38 @@
       SUPABASE_URL,
       SUPABASE_KEY
     );
+const [
+  creatorsResult,
+  accountsResult,
+  platformsResult,
+  snapshotsResult
+] = await Promise.all([
+  db.from("creators")
+    .select("id,display_name,bio,image_url,country_code,status")
+    .in("status", ["approved", "pending"])
+    .order("display_name"),
 
-    const [creatorsResult, accountsResult, platformsResult] =
-      await Promise.all([
-        db.from("creators")
-          .select("id,display_name,bio,image_url,country_code,status")
-          .in("status", ["approved", "pending"])
-          .order("display_name"),
+  db.from("accounts")
+    .select("id,creator_id,platform_id,handle,display_name,profile_url,status")
+    .in("status", ["approved", "pending"]),
 
-        db.from("accounts")
-          .select("id,creator_id,platform_id,handle,display_name,profile_url,status")
-          .in("status", ["approved", "pending"]),
+  db.from("platforms")
+    .select("id,name"),
 
-        db.from("platforms")
-          .select("id,name")
-      ]);
+  db.from("follower_snapshots")
+    .select("account_id,follower_count,recorded_at,source_url,notes")
+    .order("recorded_at", { ascending: false })
+]);
 
-    if (creatorsResult.error) throw creatorsResult.error;
-    if (accountsResult.error) throw accountsResult.error;
-    if (platformsResult.error) throw platformsResult.error;
+if (creatorsResult.error) throw creatorsResult.error;
+if (accountsResult.error) throw accountsResult.error;
+if (platformsResult.error) throw platformsResult.error;
+if (snapshotsResult.error) throw snapshotsResult.error;
 
-    const creators = creatorsResult.data || [];
-    const accounts = accountsResult.data || [];
-    const platforms = platformsResult.data || [];
+const creators = creatorsResult.data || [];
+const accounts = accountsResult.data || [];
+const platforms = platformsResult.data || [];
+const snapshots = snapshotsResult.data || [];
 
     if (!creators.length) {
       grid.innerHTML =
@@ -564,26 +573,48 @@
              ${safe((creator.display_name || "?").charAt(0))}
            </div>`;
 
-      const links = creatorAccounts.map(account => {
-        const platform = platforms.find(p =>
-          p.id === account.platform_id
-        );
+      let totalFollowers = 0;
 
-        const platformName = platform?.name || "منصة";
-        const accountName = account.handle
-          ? "@" + account.handle.replace(/^@/, "")
-          : account.display_name || platformName;
+const links = creatorAccounts.map(account => {
+  const platform = platforms.find(p =>
+    p.id === account.platform_id
+  );
 
-        return `
-          <a class="creator-account-link"
-             href="${safe(validLink(account.profile_url))}"
-             target="_blank"
-             rel="noopener noreferrer">
-            ${safe(platformName)} · ${safe(accountName)}
-          </a>
-        `;
-      }).join("");
+  const platformName = platform?.name || "منصة";
+  const accountName = account.handle
+    ? "@" + account.handle.replace(/^@/, "")
+    : account.display_name || platformName;
 
+  const snapshot = snapshots.find(s =>
+    s.account_id === account.id &&
+    s.follower_count !== null &&
+    s.recorded_at &&
+    s.source_url &&
+    !/تجريبية|اختبار|test|experimental/i.test(s.notes || "")
+  );
+
+  const followers = snapshot
+    ? Number(snapshot.follower_count)
+    : null;
+
+  if (followers !== null && Number.isFinite(followers)) {
+    totalFollowers += followers;
+  }
+
+  const followersText = followers !== null
+    ? followers.toLocaleString("en-US") + " متابع"
+    : "بانتظار البيانات";
+
+  return `
+    <a class="creator-account-link"
+       href="${safe(validLink(account.profile_url))}"
+       target="_blank"
+       rel="noopener noreferrer">
+      ${safe(platformName)} · ${safe(accountName)}
+      <span> — ${followersText}</span>
+    </a>
+  `;
+}).join("");
       const statusLabel = creator.status === "approved"
         ? "شخصية معتمدة"
         : "قيد التحقق";
@@ -595,9 +626,20 @@
           <div class="verification-label">
             ${statusLabel}
           </div>
-          <p class="creator-bio">
+                    <p class="creator-bio">
             ${safe(creator.bio || "لا توجد نبذة متاحة حالياً.")}
           </p>
+
+          <div style="color:#f1cc65;font-size:20px;font-weight:bold;margin:15px 0 5px;">
+            ${totalFollowers > 0
+              ? totalFollowers.toLocaleString("en-US")
+              : "بانتظار البيانات"}
+          </div>
+
+          <p style="color:#aab3c2;font-size:12px;">
+            مجموع المتابعين عبر الحسابات المرتبطة
+          </p>
+
           <div class="creator-accounts">
             ${links || '<span class="creator-empty">لا توجد حسابات مرتبطة حالياً.</span>'}
           </div>
